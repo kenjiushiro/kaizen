@@ -1,4 +1,3 @@
-<p>journal works!</p>
 @for (sheet of sheets(); track sheet) {
   <button (click)="fetchJournal(sheet)">{{ sheet }}</button>
 } @empty {
@@ -7,9 +6,9 @@
 
 <table>
 <tbody>
-@for (row of rows(); track row) {
+@for (row of rows(); track $index; let idx = $index) {
   <tr>
-    @for (column of row; track column; let idx = $index) {
+    @for (column of row; track $index; let idx = $index) {
       <td>
       @if (idx === 0) {
         <b>
