@@ -40,8 +40,13 @@ export function getCurrentMonthSheetName() {
   return getSheetName(today.getMonth(), today.getFullYear())
 }
 
+export enum ReservedSheets {
+  CONFIG = 'Config',
+  TEMPLATE = 'Template',
+}
+
 export function reservedSheets(sheet: Sheet) {
-  return !['Config', 'Template'].includes(sheet.properties.title)
+  return !(Object.values(ReservedSheets) as string[]).includes(sheet.properties.title)
 }
 
 export function rowToHabitMetadata(row: string[]): HabitMetadata {

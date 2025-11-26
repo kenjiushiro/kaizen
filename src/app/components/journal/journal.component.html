@@ -6,11 +6,11 @@
 
 <table>
 <tbody>
-@for (row of rows(); track $index; let idx = $index) {
+@for (row of rows(); track $index; let rowIdx = $index) {
   <tr>
-    @for (column of row; track $index; let idx = $index) {
+    @for (column of row; track $index; let colIdx = $index) {
       <td>
-      @if (idx === 0) {
+      @if (colIdx === 0) {
         <b>
         {{ column }}
         </b>
