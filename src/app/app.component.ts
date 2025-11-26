@@ -1,9 +1,13 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { LoginService } from './services/login.service';
+import { CommonModule } from '@angular/common';
+import { JournalComponent } from './components/journal/journal.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, CommonModule, JournalComponent],
+  providers: [LoginService],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })

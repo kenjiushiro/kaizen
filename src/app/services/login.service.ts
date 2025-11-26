@@ -1,8 +1,13 @@
 import { Injectable } from '@angular/core';
+import environment from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class LoginService {
-  constructor(private readonly OAuth2Client client) { }
+  constructor() { }
+
+  getToken() {
+    return process.env['token']
+  }
 }
