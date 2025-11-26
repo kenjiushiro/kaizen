@@ -1,3 +1,4 @@
+import { FieldType, HabitMetadata, HabitType } from "../models/habit-metadata";
 import { Sheet } from "../models/sheets";
 
 export function getMonthName(month: number) {
@@ -43,3 +44,11 @@ export function reservedSheets(sheet: Sheet) {
   return !['Config', 'Template'].includes(sheet.properties.title)
 }
 
+export function rowToHabitMetadata(row: string[]): HabitMetadata {
+  return {
+    name: row[0],
+    type: row[1] as HabitType,
+    fieldType: ['String', 'Boolean', 'Number'].includes(row[2]) ? row[2] as FieldType
+      : row[2].split(','),
+  };
+}

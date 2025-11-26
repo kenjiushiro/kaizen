@@ -1,9 +1,10 @@
 import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { DriveService } from '../../services/drive.service';
 import { SheetsService } from '../../services/sheets.service';
-import { switchMap, tap } from 'rxjs';
-import { getCurrentMonthSheetName, reservedSheets } from '../../shared/utils';
+import { firstValueFrom, switchMap, tap } from 'rxjs';
+import { getCurrentMonthSheetName, reservedSheets, rowToHabitMetadata } from '../../shared/utils';
 import { FieldType, HabitMetadata, HabitType } from '../../models/habit-metadata';
+import { Spreadsheet } from '../../models/sheets';
 
 @Component({
   selector: 'app-journal',
@@ -17,45 +18,39 @@ export class JournalComponent implements OnInit {
   sheets: WritableSignal<string[]> = signal([]);
   rows: WritableSignal<string[][]> = signal([]);
   habitMetadata: WritableSignal<HabitMetadata[]> = signal([]);
+  spreadsheet: WritableSignal<Promise<Spreadsheet> | null> = signal(null);
 
-  fetchJournal(month: string) {
-    this.driveService.getFiles('Bullet Journal')
-      .pipe(
-        switchMap(file => this.sheetsService.getSpreadsheet(file.id)),
-        tap(spreadsheet => this.sheets.set(spreadsheet.sheets
-          .filter(reservedSheets)
-          .map(sheet => sheet.properties.title))
-        ),
-        switchMap(spreadsheet => this.sheetsService.getSheet(spreadsheet, month)),
-        tap(sheet => this.rows.set(sheet.values)),
-      )
-      .subscribe(sheet => console.log({ sheet }));
+  async fetchJournal(month: string) {
+    await this.spreadsheet()?.then(ss => {
+      this.sheetsService.getSheet(ss, month).subscribe(
+        sheet => this.rows.set(sheet.values))
+    })
+
   }
 
   isBooleanRow(row: string[]) {
     return this.habitMetadata().find(h => h.name === row[0])?.fieldType === 'Boolean';
   }
 
-  fetchConfig() {
-    this.driveService.getFiles('Bullet Journal')
-      .pipe(
-        switchMap(file => this.sheetsService.getSpreadsheet(file.id)),
-        tap(spreadsheet => this.sheets.set(spreadsheet.sheets
-          .filter(reservedSheets)
-          .map(sheet => sheet.properties.title))
-        ),
-        switchMap(spreadsheet => this.sheetsService.getSheet(spreadsheet, 'Config')),
-      )
-      .subscribe(sheet => this.habitMetadata.set(sheet.values.map(habit => ({
-        name: habit[0],
-        type: habit[1] as HabitType,
-        fieldType: ['String', 'Boolean', 'Number'].includes(habit[2]) ? habit[2] as FieldType
-          : habit[2].split(','),
-      }))));
+  async fetchConfig() {
+    await this.spreadsheet()?.then(ss => {
+      this.sheetsService.getSheet(ss, 'Config')
+        .subscribe(sheet => this.habitMetadata.set(
+          sheet.values.map(rowToHabitMetadata)));
+    })
   }
 
-  ngOnInit(): void {
-    this.fetchConfig();
-    this.fetchJournal(getCurrentMonthSheetName())
+  async ngOnInit(): Promise<void> {
+    this.spreadsheet.set(firstValueFrom(this.driveService.getFiles('Bullet Journal')
+      .pipe(
+        switchMap(file => this.sheetsService.getSpreadsheet(file.id)),
+        tap(spreadsheet => {
+          this.sheets.set(spreadsheet.sheets
+            .filter(reservedSheets)
+            .map(sheet => sheet.properties.title))
+        }))));
+
+    await this.fetchConfig();
+    await this.fetchJournal(getCurrentMonthSheetName())
   }
 }
