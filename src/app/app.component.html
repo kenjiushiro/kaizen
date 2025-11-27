@@ -1,10 +1,12 @@
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <main class="main">
   <div class="content">
-    <app-login></app-login>
+    @if (loginService.isLoggedIn()) {
     <div class="right-side">
       <app-journal></app-journal>
     </div>
+    } @else {
+    <app-login></app-login>
+    }
   </div>
 </main>
 

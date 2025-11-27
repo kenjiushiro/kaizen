@@ -53,7 +53,7 @@ export function rowToHabitMetadata(row: string[]): HabitMetadata {
   return {
     name: row[0],
     type: row[1] as HabitType,
-    fieldType: ['String', 'Boolean', 'Number'].includes(row[2]) ? row[2] as FieldType
-      : row[2].split(','),
+    fieldType: row[2] as FieldType,
+    options: row[3]?.split(',')
   };
 }

@@ -1,13 +1,19 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { DriveService } from '../../services/drive.service';
 import { SheetsService } from '../../services/sheets.service';
-import { getCurrentMonthSheetName, ReservedSheets, reservedSheets, rowToHabitMetadata } from '../../shared/utils';
+import { getCurrentMonthSheetName, getSheetName, ReservedSheets, reservedSheets, rowToHabitMetadata } from '../../shared/utils';
 import { FieldType, HabitMetadata } from '../../models/habit-metadata';
 import { Spreadsheet } from '../../models/sheets';
+import { CheckboxModule } from 'primeng/checkbox';
+import { ButtonModule } from 'primeng/button';
+import { SelectModule } from 'primeng/select';
+import { FormsModule } from '@angular/forms';
+
+declare var gapi: any;
 
 @Component({
   selector: 'app-journal',
-  imports: [],
+  imports: [ButtonModule, CheckboxModule, FormsModule, SelectModule],
   templateUrl: './journal.component.html',
   styleUrl: './journal.component.scss'
 })
@@ -21,6 +27,7 @@ export class JournalComponent implements OnInit {
   spreadsheet = signal<Spreadsheet | null>(null);
 
   async ngOnInit() {
+    gapi.load('client', this.initGapi)
     await this.loadSpreadsheet();
     await this.fetchConfig();
     await this.fetchJournal(getCurrentMonthSheetName());
@@ -62,9 +69,53 @@ export class JournalComponent implements OnInit {
     );
   }
 
-  isBooleanRow(row: string[]) {
-    return (
-      this.habitMetadata().find(h => h.name === row[0])?.fieldType === 'Boolean'
-    );
+  toggleCheckbox(rowIdx: number, colIdx: number, value: string) {
+    console.log(rowIdx, colIdx, value)
+  }
+
+  rowIs(row: string[], fieldType: FieldType) {
+    return this.habitMetadata().find(h => h.name === row[0])?.fieldType === fieldType
+  }
+
+  getRowOptions(row: string[]) {
+    return this.habitMetadata().find(h => h.name === row[0])?.options;
+  }
+
+  createMonthJournalSheet(month: number, year: number) {
+    this.sheetsService.createSheet(this.spreadsheet() as Spreadsheet, getSheetName(month, year))
+      .then(sheet => {
+        const data = this.initializeMonthJournalData(month, year);
+        this.sheetsService.writeRange(this.spreadsheet() as Spreadsheet, sheet.properties.title, 'A1:B1', data)
+      });
+  }
+
+  daysInMonth(month: number, year: number) {
+    return new Date(year, month, 0).getDate();
+  }
+
+
+  async initGapi() {
+    console.log(gapi.client)
+  }
+  getHabitDefaultValue(habit: HabitMetadata) {
+    return habit.fieldType === 'Boolean' ? 'FALSE'
+      : habit.fieldType === 'Number' ? '0'
+        : '';
+
+  }
+
+  initializeMonthJournalData(month: number, year: number) {
+    const length = this.daysInMonth(month, year);
+    return [
+      ['Dia', ...Array.from({ length: length }, (_, i) => `${i + 1}`)],
+      ...this.habitMetadata().map(habit =>
+        [habit.name, ...Array.from({ length: length }, (_, i) => this.getHabitDefaultValue(habit))]
+      )
+    ];
+  }
+
+  test() {
+    // const data = this.initializeMonthJournalData(11, 2025);
+    // this.sheetsService.writeRange(this.spreadsheet() as Spreadsheet, 'Somename', 'A1', data)
   }
 }

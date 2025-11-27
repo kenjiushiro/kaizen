@@ -12,5 +12,4 @@ export class LoginComponent {
   login() {
     this.loginService.login();
   }
-
 }
