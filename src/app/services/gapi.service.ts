@@ -1,0 +1,46 @@
+import { Injectable } from '@angular/core';
+
+declare var gapi: any;
+
+@Injectable({ providedIn: 'root' })
+export class GapiService {
+  private initialized = false;
+  private initPromise: Promise<void> | null = null;
+
+  init(token: string): Promise<void> {
+    if (this.initialized) return this.initPromise!;
+    if (this.initPromise) return this.initPromise;
+
+    this.initPromise = new Promise((resolve, reject) => {
+      gapi.load('client', async () => {
+        try {
+          const DISCOVERY_DOC = 'https://sheets.googleapis.com/$discovery/rest?version=v4';
+
+          await gapi.client.init({
+            discoveryDocs: [DISCOVERY_DOC],
+          });
+
+          if (token)
+            gapi.client.setToken({ access_token: token });
+
+          console.log('Gapi initialized')
+          this.initialized = true;
+          resolve();
+        } catch (err) {
+          reject(err);
+        }
+      });
+    });
+
+    return this.initPromise;
+  }
+
+  ready(): Promise<void> {
+    return this.initPromise ?? Promise.reject('Gapi not initialized');
+  }
+
+  async sheets() {
+    await this.initPromise;
+    return gapi.client.sheets;
+  }
+}

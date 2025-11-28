@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { AfterContentInit, AfterViewInit, Component, inject, OnInit, signal } from '@angular/core';
 import { DriveService } from '../../services/drive.service';
 import { SheetsService } from '../../services/sheets.service';
 import { getCurrentMonthSheetName, getSheetName, ReservedSheets, reservedSheets, rowToHabitMetadata } from '../../shared/utils';
@@ -8,18 +8,21 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { FormsModule } from '@angular/forms';
+import { GapiService } from '../../services/gapi.service';
 
 declare var gapi: any;
 
 @Component({
   selector: 'app-journal',
   imports: [ButtonModule, CheckboxModule, FormsModule, SelectModule],
+  providers: [],
   templateUrl: './journal.component.html',
   styleUrl: './journal.component.scss'
 })
 export class JournalComponent implements OnInit {
   private readonly driveService = inject(DriveService);
   private readonly sheetsService = inject(SheetsService);
+  private readonly gapiService = inject(GapiService);
 
   sheets = signal<string[]>([]);
   rows = signal<string[][]>([]);
@@ -27,7 +30,8 @@ export class JournalComponent implements OnInit {
   spreadsheet = signal<Spreadsheet | null>(null);
 
   async ngOnInit() {
-    gapi.load('client', this.initGapi)
+    await this.gapiService.ready()
+
     await this.loadSpreadsheet();
     await this.fetchConfig();
     await this.fetchJournal(getCurrentMonthSheetName());
@@ -93,15 +97,10 @@ export class JournalComponent implements OnInit {
     return new Date(year, month, 0).getDate();
   }
 
-
-  async initGapi() {
-    console.log(gapi.client)
-  }
   getHabitDefaultValue(habit: HabitMetadata) {
     return habit.fieldType === 'Boolean' ? 'FALSE'
       : habit.fieldType === 'Number' ? '0'
         : '';
-
   }
 
   initializeMonthJournalData(month: number, year: number) {
@@ -115,6 +114,9 @@ export class JournalComponent implements OnInit {
   }
 
   test() {
+    // this.sheetsService.writeRange(this.spreadsheet() as Spreadsheet, 'Somename', 'A1', [['' + this.a++]])
+    this.sheetsService.createSheet(this.spreadsheet() as Spreadsheet, 'Somename3')
+    // this.createMonthJournalSheet(0, 2025)
     // const data = this.initializeMonthJournalData(11, 2025);
     // this.sheetsService.writeRange(this.spreadsheet() as Spreadsheet, 'Somename', 'A1', data)
   }

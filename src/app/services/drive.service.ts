@@ -1,14 +1,19 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, OnInit } from '@angular/core';
 import { DriveFile, DriveResponse } from '../models/drive-file';
 import { firstValueFrom, Observable, switchMap } from 'rxjs';
+import { GapiService } from './gapi.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class DriveService {
+export class DriveService implements OnInit {
   private readonly httpClient = inject(HttpClient)
-  constructor() {
+  private readonly gapiService = inject(GapiService);
+
+  async ngOnInit() {
+    console.log('drive oninit')
+    await this.gapiService.ready();
   }
 
   createFile(filename: string) {

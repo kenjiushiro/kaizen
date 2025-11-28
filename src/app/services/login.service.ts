@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import environment from '../../environments/environment';
 
 declare var google: any;
-declare var gapi: any;
 
 @Injectable({
   providedIn: 'root'
@@ -20,7 +19,6 @@ export class LoginService {
         localStorage.setItem("accessToken", response.access_token)
         const expiresAt = Date.now() + (response.expires_in * 1000);
         localStorage.setItem("expiresAt", expiresAt.toString());
-        gapi.client.setToken(response.accessToken);
       }
     });
     tokenClient.requestAccessToken()

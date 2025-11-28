@@ -1,57 +1,88 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { firstValueFrom, Observable } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { Sheet, SheetData, Spreadsheet } from '../models/sheets';
+import { GapiService } from './gapi.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SheetsService {
   private readonly httpClient = inject(HttpClient)
-  constructor() {
+  private readonly gapiService = inject(GapiService)
+
+
+  async getSpreadsheet(spreadsheetId: string): Promise<Spreadsheet> {
+    return await this.gapiService.sheets()
+      .then(sheets => sheets.spreadsheets.get({
+        spreadsheetId: spreadsheetId
+      }))
+      .then(response => response.result)
+      .catch(error => console.log({ error }));
+    // return await firstValueFrom(this.httpClient.get<Spreadsheet>(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}`));
   }
 
-  getSpreadsheet(spreadsheetId: string): Promise<Spreadsheet> {
-    // console.log({ gapi });
-    // console.log(gapi.client);
-    // console.log(gapi.client.sheets);
-    // gapi.client.sheets.spreadsheets.values.get
-    //   ({
-    //     spreadsheetId: spreadsheetId,
-    //     range: 'A1',
-    //   }).then((x: any) => console.log({ x }));
+  async getSheet(spreadsheet: Spreadsheet, sheetName: string): Promise<SheetData> {
+    return await this.gapiService.sheets()
+      .then(sheets => sheets.spreadsheets.values.get({
+        spreadsheetId: spreadsheet.spreadsheetId,
+        range: `'${sheetName}'`
+      }))
+      .then(response => response.result)
+      .catch(error => console.log({ error }));
 
-    return firstValueFrom(this.httpClient.get<Spreadsheet>(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}`));
+    // return await firstValueFrom(this.httpClient.get<SheetData>(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheet.spreadsheetId}/values/'${sheetName}'`));
   }
 
-  getSheet(spreadsheet: Spreadsheet, sheetName: string): Promise<SheetData> {
-    return firstValueFrom(this.httpClient.get<SheetData>(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheet.spreadsheetId}/values/'${sheetName}'`));
+  async writeRange(spreadsheet: Spreadsheet, sheetName: string, range: string, values: string[][]): Promise<Sheet> {
+    return await this.gapiService.sheets()
+      .then(sheets => sheets.spreadsheets.values.update({
+        spreadsheetId: spreadsheet.spreadsheetId,
+        range: `'${sheetName}'!${range}`,
+        valueInputOption: 'USER_ENTERED',
+        resource: { values }
+      }))
+      .then(response => response.result)
+      .catch(error => console.log({ error }));
+
+    // return firstValueFrom(this.httpClient
+    //   .put<Sheet>(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheet.spreadsheetId}/values/'${sheetName}'!${range}`,
+    //     {
+    //       values
+    //     },
+    //     { params: { valueInputOption: 'USER_ENTERED' } }
+    //   ));
   }
 
-  writeRange(spreadsheet: Spreadsheet, sheetName: string, range: string, values: string[][]): Promise<Sheet> {
-    return firstValueFrom(this.httpClient
-      .put<Sheet>(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheet.spreadsheetId}/values/'${sheetName}'!${range}`,
-        {
-          values
-        },
-        { params: { valueInputOption: 'USER_ENTERED' } }
-      ));
-  }
-
-  createSheet(spreadsheet: Spreadsheet, sheetName: string): Promise<Sheet> {
-    return firstValueFrom(this.httpClient
-      .post<Sheet>(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheet.spreadsheetId}:batchUpdate`,
-        {
-          "requests": [
-            {
-              "addSheet": {
-                "properties": {
-                  "title": sheetName
-                }
+  async createSheet(spreadsheet: Spreadsheet, sheetName: string): Promise<Sheet> {
+    return await this.gapiService.sheets()
+      .then(sheets => sheets.spreadsheets.batchUpdate({
+        spreadsheetId: spreadsheet.spreadsheetId,
+        requests: [
+          {
+            addSheet: {
+              properties: {
+                title: sheetName
               }
             }
-          ]
-        }
-      ));
+          }
+        ]
+      }))
+      .then(response => response.result)
+      .catch(error => console.log({ error }));
+    // return firstValueFrom(this.httpClient
+    //   .post<Sheet>(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheet.spreadsheetId}:batchUpdate`,
+    //     {
+    //       "requests": [
+    //         {
+    //           "addSheet": {
+    //             "properties": {
+    //               "title": sheetName
+    //             }
+    //           }
+    //         }
+    //       ]
+    //     }
+    //   ));
   }
 }
