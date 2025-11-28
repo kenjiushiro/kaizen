@@ -79,10 +79,12 @@ export interface TextFormat {
 }
 
 export interface Cell {
-  value: string;
+  value: string | number | boolean;
   backgroundColor: Color;
   row: number;
   column: number;
+  cellMask?: 'String' | 'Number' | 'Boolean' | 'Select';
+  options?: string[];
   textFormat?: TextFormat;
 }
 

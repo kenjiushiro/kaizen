@@ -14,16 +14,16 @@ export class GapiService {
     this.initPromise = new Promise((resolve, reject) => {
       gapi.load('client', async () => {
         try {
-          const DISCOVERY_DOC = 'https://sheets.googleapis.com/$discovery/rest?version=v4';
+          const SHEETS_DOC = 'https://sheets.googleapis.com/$discovery/rest?version=v4';
+          const DRIVE_DOC = 'https://www.googleapis.com/discovery/v1/apis/drive/v3/rest';
 
           await gapi.client.init({
-            discoveryDocs: [DISCOVERY_DOC],
+            discoveryDocs: [SHEETS_DOC, DRIVE_DOC],
           });
 
           if (token)
             gapi.client.setToken({ access_token: token });
 
-          console.log('Gapi initialized')
           this.initialized = true;
           resolve();
         } catch (err) {
@@ -42,5 +42,10 @@ export class GapiService {
   async sheets() {
     await this.initPromise;
     return gapi.client.sheets;
+  }
+
+  async drive() {
+    await this.initPromise;
+    return gapi.client.drive;
   }
 }

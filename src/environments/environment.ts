@@ -1,6 +1,5 @@
-const environment = {
+export const environment = {
   auth: {
-    redirectUrls: 'http://localhost:4200/login',
     clientId: '253747152627-a30if7kvdu7cbiudm6eateesfmp9ukf5.apps.googleusercontent.com',
     scopes: [
       'openid',
@@ -9,7 +8,36 @@ const environment = {
       'https://www.googleapis.com/auth/spreadsheets',
       'https://www.googleapis.com/auth/drive'
     ]
-
   },
+  journal: {
+    configSheetName: 'Config',
+    journalSpreadsheetName: 'Bullet Journal',
+    backgroundColors: {
+      header: {
+        red: 0.94,
+        green: 0.94,
+        blue: 0.8,
+      },
+      positive: {
+        red: 0.7,
+        green: 0.9,
+        blue: 0.7,
+      },
+      negative: {
+        red: 0.9,
+        green: 0.7,
+        blue: 0.7,
+      },
+      control: {
+        red: 0.7,
+        green: 0.7,
+        blue: 0.9,
+      },
+    },
+    baseTextFormat: {
+      fontFamily: 'Oswald',
+      fontSize: 11
+    }
+  }
 }
 export default environment;

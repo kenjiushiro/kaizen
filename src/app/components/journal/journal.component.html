@@ -3,7 +3,11 @@
 } @empty {
   <li>There are no items.</li>
 }
-<p-button (click)="test()" label="Test"/>
+<label>Mes</label>
+<p-inputnumber inputId="integeronly" [(ngModel)]="month" />
+<label>Año</label>
+<p-inputnumber inputId="integeronly" [(ngModel)]="year" />
+<p-button (click)="test()" label="Crear hoja"/>
 
 <table>
 <tbody>

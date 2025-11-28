@@ -1,25 +1,33 @@
-import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
 import { Cell, Sheet, SheetData, Spreadsheet, UpdatedRangeResult } from '../models/sheets';
 import { GapiService } from './gapi.service';
+import { DriveService } from './drive.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SheetsService {
-  private readonly httpClient = inject(HttpClient)
   private readonly gapiService = inject(GapiService)
+  private readonly driveService = inject(DriveService);
+  private readonly spreadsheetMimetype: string = 'application/vnd.google-apps.spreadsheet';
 
-
-  async getSpreadsheet(spreadsheetId: string): Promise<Spreadsheet> {
-    return await this.gapiService.sheets()
-      .then(sheets => sheets.spreadsheets.get({
-        spreadsheetId: spreadsheetId
-      }))
+  async createSpreadsheet(spreadsheetName: string) {
+    return await this.driveService.createFile(spreadsheetName, this.spreadsheetMimetype)
       .then(response => response.result)
-      .catch(error => console.log({ error }));
-    // return await firstValueFrom(this.httpClient.get<Spreadsheet>(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}`));
+      .catch(error => console.error({ error }))
+  }
+
+  async getSpreadsheet(spreadsheetName: string): Promise<Spreadsheet> {
+
+    return await this.driveService.getFiles(spreadsheetName)
+      .then(file =>
+        this.gapiService.sheets()
+          .then(sheets => sheets.spreadsheets.get({
+            spreadsheetId: file.id
+          }))
+      )
+      .then(response => response.result)
+      .catch(error => console.error({ error }))
   }
 
   async getSheet(spreadsheet: Spreadsheet, sheetName: string): Promise<SheetData> {
@@ -29,9 +37,7 @@ export class SheetsService {
         range: `'${sheetName}'`
       }))
       .then(response => response.result)
-      .catch(error => console.log({ error }));
-
-    // return await firstValueFrom(this.httpClient.get<SheetData>(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheet.spreadsheetId}/values/'${sheetName}'`));
+      .catch(error => console.error({ error }));
   }
 
   async writeRange(spreadsheet: Spreadsheet, sheetName: string, range: string, values: string[][]): Promise<UpdatedRangeResult> {
@@ -43,19 +49,11 @@ export class SheetsService {
         resource: { values }
       }))
       .then(response => response.result)
-      .catch(error => console.log({ error }));
-
-    // return firstValueFrom(this.httpClient
-    //   .put<Sheet>(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheet.spreadsheetId}/values/'${sheetName}'!${range}`,
-    //     {
-    //       values
-    //     },
-    //     { params: { valueInputOption: 'USER_ENTERED' } }
-    //   ));
+      .catch(error => console.error({ error }));
   }
 
   mapCell(sheetId: number, cell: Cell) {
-    return {
+    const mapped: any = {
       repeatCell: {
         fields: '*',
         range: {
@@ -78,31 +76,49 @@ export class SheetsService {
         }
       }
     }
+    if (cell.cellMask === 'Boolean') {
+      mapped.repeatCell.cell.dataValidation = {
+        condition: {
+          type: 'BOOLEAN'
+        },
+        strict: true,
+        showCustomUi: true,
+      }
+      mapped.repeatCell.cell.userEnteredValue = {
+        boolValue: cell.value
+      }
+    }
 
+    else if (cell.cellMask === 'Select') {
+      mapped.repeatCell.cell.dataValidation = {
+        condition: {
+          type: 'ONE_OF_LIST',
+          values: cell.options?.map(option => ({
+            userEnteredValue: option
+
+          })),
+        },
+        strict: true,
+        showCustomUi: true,
+      }
+    }
+
+    return mapped;
   }
 
-  async updateRange(spreadsheet: Spreadsheet, sheetName: string, cell: Cell): Promise<UpdatedRangeResult> {
+  async updateRange(spreadsheet: Spreadsheet, sheetName: string, cells: Cell[]): Promise<UpdatedRangeResult> {
     const sheetId = spreadsheet.sheets.find(x => x.properties.title === sheetName)?.properties.sheetId;
     return await this.gapiService.sheets()
       .then(sheets => sheets.spreadsheets.batchUpdate({
         spreadsheetId: spreadsheet.spreadsheetId,
-        requests: [
-          this.mapCell(sheetId!, cell)
-        ]
+        requests:
+          cells.map(cell => this.mapCell(sheetId!, cell))
       }))
       .then(response => response.result)
-      .catch(error => console.log({ error }));
-
-    // return firstValueFrom(this.httpClient
-    //   .put<Sheet>(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheet.spreadsheetId}/values/'${sheetName}'!${range}`,
-    //     {
-    //       values
-    //     },
-    //     { params: { valueInputOption: 'USER_ENTERED' } }
-    //   ));
+      .catch(error => console.error({ error }));
   }
 
-  async createSheet(spreadsheet: Spreadsheet, sheetName: string): Promise<Sheet> {
+  async createSheet(spreadsheet: Spreadsheet, sheetName: string, rowCount?: number, columnCount?: number): Promise<Sheet> {
     return await this.gapiService.sheets()
       .then(sheets => sheets.spreadsheets.batchUpdate({
         spreadsheetId: spreadsheet.spreadsheetId,
@@ -110,27 +126,17 @@ export class SheetsService {
           {
             addSheet: {
               properties: {
-                title: sheetName
+                title: sheetName,
+                gridProperties: {
+                  rowCount,
+                  columnCount
+                }
               }
             }
           }
         ]
       }))
       .then(response => response.result.replies[0].addSheet)
-      .catch(error => console.log({ error }));
-    // return firstValueFrom(this.httpClient
-    //   .post<Sheet>(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheet.spreadsheetId}:batchUpdate`,
-    //     {
-    //       "requests": [
-    //         {
-    //           "addSheet": {
-    //             "properties": {
-    //               "title": sheetName
-    //             }
-    //           }
-    //         }
-    //       ]
-    //     }
-    //   ));
+      .catch(error => console.error({ error }));
   }
 }
