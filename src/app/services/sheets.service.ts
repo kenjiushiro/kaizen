@@ -68,7 +68,7 @@ export class SheetsService {
           }
         ]
       }))
-      .then(response => response.result)
+      .then(response => response.result.replies[0].addSheet)
       .catch(error => console.log({ error }));
     // return firstValueFrom(this.httpClient
     //   .post<Sheet>(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheet.spreadsheetId}:batchUpdate`,

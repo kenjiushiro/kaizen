@@ -89,7 +89,7 @@ export class JournalComponent implements OnInit {
     this.sheetsService.createSheet(this.spreadsheet() as Spreadsheet, getSheetName(month, year))
       .then(sheet => {
         const data = this.initializeMonthJournalData(month, year);
-        this.sheetsService.writeRange(this.spreadsheet() as Spreadsheet, sheet.properties.title, 'A1:B1', data)
+        this.sheetsService.writeRange(this.spreadsheet() as Spreadsheet, sheet.properties.title, 'A1', data)
       });
   }
 
@@ -114,10 +114,7 @@ export class JournalComponent implements OnInit {
   }
 
   test() {
-    // this.sheetsService.writeRange(this.spreadsheet() as Spreadsheet, 'Somename', 'A1', [['' + this.a++]])
-    this.sheetsService.createSheet(this.spreadsheet() as Spreadsheet, 'Somename3')
-    // this.createMonthJournalSheet(0, 2025)
-    // const data = this.initializeMonthJournalData(11, 2025);
-    // this.sheetsService.writeRange(this.spreadsheet() as Spreadsheet, 'Somename', 'A1', data)
+    this.createMonthJournalSheet(0, 2025);
+    // this.sheetsService.createSheet(this.spreadsheet() as Spreadsheet, 'Somename3')
   }
 }
