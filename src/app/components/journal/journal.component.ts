@@ -1,9 +1,9 @@
-import { AfterContentInit, AfterViewInit, Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { DriveService } from '../../services/drive.service';
 import { SheetsService } from '../../services/sheets.service';
 import { getCurrentMonthSheetName, getSheetName, ReservedSheets, reservedSheets, rowToHabitMetadata } from '../../shared/utils';
 import { FieldType, HabitMetadata } from '../../models/habit-metadata';
-import { Spreadsheet } from '../../models/sheets';
+import { Cell, Spreadsheet } from '../../models/sheets';
 import { CheckboxModule } from 'primeng/checkbox';
 import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
@@ -86,11 +86,11 @@ export class JournalComponent implements OnInit {
   }
 
   createMonthJournalSheet(month: number, year: number) {
+    const data = this.getMonthInitialData(month, year);
     this.sheetsService.createSheet(this.spreadsheet() as Spreadsheet, getSheetName(month, year))
-      .then(sheet => {
-        const data = this.initializeMonthJournalData(month, year);
+      .then(sheet =>
         this.sheetsService.writeRange(this.spreadsheet() as Spreadsheet, sheet.properties.title, 'A1', data)
-      });
+      );
   }
 
   daysInMonth(month: number, year: number) {
@@ -103,18 +103,30 @@ export class JournalComponent implements OnInit {
         : '';
   }
 
-  initializeMonthJournalData(month: number, year: number) {
+  getMonthInitialData(month: number, year: number) {
     const length = this.daysInMonth(month, year);
     return [
-      ['Dia', ...Array.from({ length: length }, (_, i) => `${i + 1}`)],
-      ...this.habitMetadata().map(habit =>
+      ['Dia', ...Array.from({ length: length }, (_, col) => `${col + 1}`)],
+      ...this.habitMetadata().map((habit, row) =>
         [habit.name, ...Array.from({ length: length }, (_, i) => this.getHabitDefaultValue(habit))]
       )
     ];
   }
 
   test() {
-    this.createMonthJournalSheet(0, 2025);
+    const cell: Cell = {
+      value: 'DIAA',
+      backgroundColor: {
+        red: 1,
+        green: 0,
+        blue: 1,
+      },
+      row: 3,
+      column: 3,
+      textFormat: { bold: true }
+    };
+    this.sheetsService.updateRange(this.spreadsheet() as Spreadsheet, 'Somename', cell)
+    // this.createMonthJournalSheet(0, 2025);
     // this.sheetsService.createSheet(this.spreadsheet() as Spreadsheet, 'Somename3')
   }
 }
