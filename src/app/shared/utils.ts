@@ -40,6 +40,19 @@ export function getCurrentMonthSheetName() {
   return getSheetName(today.getMonth(), today.getFullYear())
 }
 
+export function indexToA1(row: number, col: number): string {
+  let column = "";
+  col += 1;
+
+  while (col > 0) {
+    const mod = (col - 1) % 26;
+    column = String.fromCharCode(65 + mod) + column;
+    col = Math.floor((col - mod) / 26);
+  }
+  const rowNum = row + 1;
+  return `${column}${rowNum}`;
+}
+
 export enum ReservedSheets {
   CONFIG = 'Config',
   TEMPLATE = 'Template',

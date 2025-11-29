@@ -14,9 +14,9 @@ export const environment = {
     journalSpreadsheetName: 'Bullet Journal',
     backgroundColors: {
       header: {
-        red: 0.94,
-        green: 0.94,
-        blue: 0.8,
+        red: 0.90,
+        green: 0.90,
+        blue: 0.6,
       },
       positive: {
         red: 0.7,

@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { SheetsService } from '../../services/sheets.service';
-import { getCurrentMonthSheetName, getSheetName, ReservedSheets, reservedSheets, rowToHabitMetadata } from '../../shared/utils';
+import { getCurrentMonthSheetName, getSheetName, indexToA1, ReservedSheets, reservedSheets, rowToHabitMetadata } from '../../shared/utils';
 import { FieldType, HabitMetadata } from '../../models/habit-metadata';
 import { Cell, Spreadsheet } from '../../models/sheets';
 import { CheckboxModule } from 'primeng/checkbox';
@@ -76,22 +76,9 @@ export class JournalComponent implements OnInit {
     );
   }
 
-  indexToA1(row: number, col: number): string {
-    let column = "";
-    col += 1;
-
-    while (col > 0) {
-      const mod = (col - 1) % 26;
-      column = String.fromCharCode(65 + mod) + column;
-      col = Math.floor((col - mod) / 26);
-    }
-    const rowNum = row + 1;
-    return `${column}${rowNum}`;
-  }
 
   toggleCheckbox(rowIdx: number, colIdx: number, value: string) {
-    console.log({ value })
-    const range = this.indexToA1(rowIdx, colIdx)
+    const range = indexToA1(rowIdx, colIdx)
     this.sheetsService.writeRange(this.spreadsheet() as Spreadsheet, this.currentSheet, range, [['TRUE']])
       .then(result => console.log({ result }))
   }
@@ -128,15 +115,30 @@ export class JournalComponent implements OnInit {
         : '';
   }
 
-  getHabitColor(habit: HabitMetadata) {
-    if (habit.type === 'Positive')
-      return environment.journal.backgroundColors.positive;
-    if (habit.type === 'Negative')
-      return environment.journal.backgroundColors.negative;
-    if (habit.type === 'Control')
-      return environment.journal.backgroundColors.control;
-    return environment.journal.backgroundColors.header;
-
+  getHabitColor(habit?: HabitMetadata, accent: boolean = false) {
+    let color;
+    switch (habit?.type) {
+      case 'Positive':
+        color = environment.journal.backgroundColors.positive;
+        break;
+      case 'Negative':
+        color = environment.journal.backgroundColors.negative;
+        break;
+      case 'Control':
+        color = environment.journal.backgroundColors.control;
+        break;
+      default:
+        color = environment.journal.backgroundColors.header;
+        break;
+    }
+    if (accent) {
+      return {
+        red: color.red - 0.1,
+        green: color.green - 0.1,
+        blue: color.blue - 0.1,
+      }
+    }
+    return color;
   }
 
   getMonthInitialData(month: number, year: number): Cell[] {
@@ -145,7 +147,7 @@ export class JournalComponent implements OnInit {
       value: 'Dia',
       row: 0,
       column: 0,
-      backgroundColor: environment.journal.backgroundColors.header,
+      backgroundColor: this.getHabitColor(undefined, true),
       textFormat: { bold: true, ...environment.journal.baseTextFormat }
     }
 
@@ -153,7 +155,7 @@ export class JournalComponent implements OnInit {
       value: `${col + 1}`,
       row: 0,
       column: col + 1,
-      backgroundColor: environment.journal.backgroundColors.header,
+      backgroundColor: this.getHabitColor(undefined),
       textFormat: environment.journal.baseTextFormat
     }))];
 
@@ -164,7 +166,7 @@ export class JournalComponent implements OnInit {
           value: habit.name,
           row: row + 1,
           column: 0,
-          backgroundColor: this.getHabitColor(habit),
+          backgroundColor: this.getHabitColor(habit, true),
           textFormat: { bold: true, fontFamily: 'Oswald', fontSize: 11 }
         }, ...Array.from({ length: daysInMonth }, (_, column) => ({
           value: this.getHabitDefaultValue(habit),
