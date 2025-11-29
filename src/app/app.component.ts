@@ -20,7 +20,6 @@ export class AppComponent implements OnInit {
 
   async ngOnInit() {
     const token = this.loginService.getToken()
-    console.log('app oninit')
     if (token) {
       await this.gapiService.init(token)
     }

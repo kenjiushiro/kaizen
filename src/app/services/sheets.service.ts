@@ -18,7 +18,6 @@ export class SheetsService {
   }
 
   async getSpreadsheet(spreadsheetName: string): Promise<Spreadsheet> {
-
     return await this.driveService.getFiles(spreadsheetName)
       .then(file =>
         this.gapiService.sheets()
@@ -52,7 +51,7 @@ export class SheetsService {
       .catch(error => console.error({ error }));
   }
 
-  mapCell(sheetId: number, cell: Cell) {
+  private mapCell(sheetId: number, cell: Cell) {
     const mapped: any = {
       repeatCell: {
         fields: '*',

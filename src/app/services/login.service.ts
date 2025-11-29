@@ -1,5 +1,6 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import environment from '../../environments/environment';
+import { Router } from '@angular/router';
 
 declare var google: any;
 
@@ -7,8 +8,9 @@ declare var google: any;
   providedIn: 'root'
 })
 export class LoginService {
-  constructor() { }
+  private readonly router: Router = inject(Router);
 
+  constructor() { }
 
   login() {
     const tokenClient = google.accounts.oauth2.initTokenClient({
@@ -19,6 +21,7 @@ export class LoginService {
         localStorage.setItem("accessToken", response.access_token)
         const expiresAt = Date.now() + (response.expires_in * 1000);
         localStorage.setItem("expiresAt", expiresAt.toString());
+        this.router.navigate(['/month']);
       }
     });
     tokenClient.requestAccessToken()

@@ -20,11 +20,11 @@
         {{ column }}
         </b>
       }
-      @else if (rowIs(row, 'Boolean')) {
+      @else if (configService.rowIs(row, 'Boolean')) {
         <p-checkbox [ngModel]="column==='TRUE'" (click)="toggleCheckbox(rowIdx, colIdx, column)" [binary]="true" />
       }
-      @else if (rowIs(row, 'Select')) {
-        <p-select [options]="getRowOptions(row)" [ngModel]="column"/>
+      @else if (configService.rowIs(row, 'Select')) {
+        <p-select [options]="configService.getRowOptions(row)" [ngModel]="column"/>
       }
       @else {
         {{ column }}

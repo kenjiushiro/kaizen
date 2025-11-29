@@ -1,5 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { LoginService } from '../../services/login.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-login',
@@ -7,8 +8,16 @@ import { LoginService } from '../../services/login.service';
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss'
 })
-export class LoginComponent {
-  loginService = inject(LoginService)
+export class LoginComponent implements OnInit {
+  private readonly loginService = inject(LoginService)
+  private readonly router = inject(Router)
+
+  ngOnInit(): void {
+    if (this.loginService.isLoggedIn()) {
+      this.router.navigate(['/month']);
+    }
+  }
+
   login() {
     this.loginService.login();
   }
