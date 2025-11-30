@@ -4,6 +4,11 @@ export interface SheetData {
 }
 
 export interface Sheet {
+  developerMetadata:
+  {
+    metadataKey: string,
+    metadataValue: string,
+  }[],
   properties: {
     sheetId: number;
     title: string;

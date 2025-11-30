@@ -7,5 +7,6 @@ export const routes: Routes = [
   { path: '', component: LoginComponent, title: 'Kaizen - Bullet Journal' },
   { path: 'today', component: TodayComponent, title: 'Kaizen - Bullet Journal' },
   { path: 'month/:year/:month', component: JournalComponent, title: 'Kaizen - Bullet Journal' },
+  { path: 'month', component: JournalComponent, title: 'Kaizen - Bullet Journal' },
   { path: '**', component: LoginComponent }
 ];

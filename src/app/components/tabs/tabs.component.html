@@ -1,0 +1,5 @@
+@for (sheet of sheets(); track sheet) {
+<p-button [routerLink]="['month', sheet.year, sheet.month]" [label]="sheet.name" />
+} @empty {
+<li>There are no items.</li>
+}

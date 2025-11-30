@@ -57,14 +57,11 @@ export class ConfigService {
   }
 
   private async fetchConfig() {
-    const ss = this.journalSpreadsheet();
-    if (!ss) return;
-
-    const sheet = await this.sheetsService.getSheet(ss, ReservedSheets.CONFIG);
-
-    this.habitMetadata.set(
-      sheet.values.map(rowToHabitMetadata)
-    );
+    this.loadSpreadsheet()
+      .then(ss => this.sheetsService.getSheet(ss, ReservedSheets.CONFIG))
+      .then(habitMetadata => this.habitMetadata.set(
+        habitMetadata.values.map(rowToHabitMetadata)
+      ))
   }
 
   public rowIs(row: string[], fieldType: FieldType) {
@@ -79,6 +76,7 @@ export class ConfigService {
     if (forceFetch || this.habitMetadata().length === 0) {
       await this.fetchConfig()
     }
+    console.log('hmeta', this.habitMetadata())
     return this.habitMetadata();
   }
 

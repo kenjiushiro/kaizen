@@ -12,17 +12,24 @@ export class JournalService {
   private readonly sheetsService = inject(SheetsService);
   private readonly configService = inject(ConfigService);
 
-  journalSpreadsheet = signal<Spreadsheet | null>(null);
+  private readonly journalSpreadsheet = signal<Spreadsheet | null>(null);
 
   constructor() { }
 
-  public async loadSpreadsheet() {
+  private async loadSpreadsheet() {
     return await this.sheetsService
       .getSpreadsheet(environment.journal.journalSpreadsheetName)
       .then(journalSpreadsheet => {
         this.journalSpreadsheet.set(journalSpreadsheet);
         return journalSpreadsheet;
       });
+  }
+
+  public async getSpreadsheet(forceRefresh: boolean = false) {
+    if (!this.journalSpreadsheet() || forceRefresh) {
+      await this.loadSpreadsheet()
+    }
+    return this.journalSpreadsheet()
   }
 
   daysInMonth(month: number, year: number) {
@@ -77,12 +84,22 @@ export class JournalService {
       return;
     }
     const data = await this.getMonthInitialData(month, year);
+    console.log({ data });
     const sheetName = getSheetName(month, year);
     const columns = this.daysInMonth(month, year) + 1;
     const rows = this.configService.habitMetadata().length + 1;
     this.sheetsService.createSheet(spreadsheet, sheetName, rows, columns)
       .then(_ =>
-        this.loadSpreadsheet()
+        this.getSpreadsheet(true)
+      )
+      .then(_ =>
+        this.sheetsService.addSheetMetadata(spreadsheet, sheetName, [{
+          metadataKey: 'month',
+          metadataValue: '' + month
+        }, {
+          metadataKey: 'year',
+          metadataValue: '' + year
+        }])
       )
       .then(_ =>
         this.sheetsService.updateRange(spreadsheet, sheetName, data)

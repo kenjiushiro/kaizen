@@ -2,13 +2,12 @@ import { Component, inject, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { LoginService } from './services/login.service';
 import { CommonModule } from '@angular/common';
-import { JournalComponent } from './components/journal/journal.component';
-import { LoginComponent } from './components/login/login.component';
 import { GapiService } from './services/gapi.service';
+import { TabsComponent } from './components/tabs/tabs.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, CommonModule, JournalComponent, LoginComponent],
+  imports: [RouterOutlet, CommonModule, TabsComponent],
   providers: [GapiService],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'

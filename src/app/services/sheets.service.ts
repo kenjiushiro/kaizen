@@ -121,21 +121,50 @@ export class SheetsService {
     return await this.gapiService.sheets()
       .then(sheets => sheets.spreadsheets.batchUpdate({
         spreadsheetId: spreadsheet.spreadsheetId,
-        requests: [
-          {
-            addSheet: {
-              properties: {
-                title: sheetName,
-                gridProperties: {
-                  rowCount,
-                  columnCount
-                }
+        requests: [{
+          addSheet: {
+            properties: {
+              title: sheetName,
+              gridProperties: {
+                rowCount,
+                columnCount
               }
             }
           }
-        ]
+        }],
       }))
       .then(response => response.result.replies[0].addSheet)
       .catch(error => console.error({ error }));
+  }
+
+  async addSheetMetadata(spreadsheet: Spreadsheet, sheetName: string, metadata: {
+    metadataKey: string,
+    metadataValue: string
+  }[]
+  ): Promise<Sheet> {
+    const sheetId = spreadsheet.sheets.find(x => x.properties.title === sheetName)?.properties.sheetId;
+    const requests = metadata.map(x => (
+      {
+        createDeveloperMetadata: {
+          developerMetadata: {
+            metadataKey: x.metadataKey,
+            metadataValue: x.metadataValue,
+            visibility: "DOCUMENT",
+            location: {
+              sheetId,
+            }
+          }
+        }
+      }
+    ));
+
+    return await this.gapiService.sheets()
+      .then(sheets => sheets.spreadsheets.batchUpdate({
+        spreadsheetId: spreadsheet.spreadsheetId,
+        requests,
+      }))
+      .then(response => response.result.replies[0].addSheet)
+      .catch(error => console.error({ error }));
+
   }
 }
