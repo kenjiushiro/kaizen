@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { LoginService } from '../../services/login.service';
+import { LoginService } from '../../google/services/login.service';
 import { Router } from '@angular/router';
 
 @Component({

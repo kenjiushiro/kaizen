@@ -1,8 +1,8 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { FieldType, HabitMetadata } from '../models/habit-metadata';
 import environment from '../../environments/environment';
-import { Spreadsheet } from '../models/sheets';
-import { SheetsService } from './sheets.service';
+import { Spreadsheet } from '../google/models/sheets';
+import { SheetsService } from '../google/services/sheets.service';
 import { ReservedSheets, rowToHabitMetadata } from '../shared/utils';
 
 @Injectable({
@@ -57,11 +57,11 @@ export class ConfigService {
   }
 
   private async fetchConfig() {
-    this.loadSpreadsheet()
+    await this.loadSpreadsheet()
       .then(ss => this.sheetsService.getSheet(ss, ReservedSheets.CONFIG))
-      .then(habitMetadata => this.habitMetadata.set(
-        habitMetadata.values.map(rowToHabitMetadata)
-      ))
+      .then(habitMetadata => {
+        this.habitMetadata.set(habitMetadata.values.map(rowToHabitMetadata))
+      })
   }
 
   public rowIs(row: string[], fieldType: FieldType) {
@@ -76,8 +76,6 @@ export class ConfigService {
     if (forceFetch || this.habitMetadata().length === 0) {
       await this.fetchConfig()
     }
-    console.log('hmeta', this.habitMetadata())
     return this.habitMetadata();
   }
-
 }

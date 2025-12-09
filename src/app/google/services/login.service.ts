@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import environment from '../../environments/environment';
+import environment from '../../../environments/environment';
 import { Router } from '@angular/router';
 
 declare var google: any;

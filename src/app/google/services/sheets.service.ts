@@ -165,6 +165,5 @@ export class SheetsService {
       }))
       .then(response => response.result.replies[0].addSheet)
       .catch(error => console.error({ error }));
-
   }
 }

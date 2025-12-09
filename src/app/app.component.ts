@@ -1,8 +1,8 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { LoginService } from './services/login.service';
+import { LoginService } from './google/services/login.service';
 import { CommonModule } from '@angular/common';
-import { GapiService } from './services/gapi.service';
+import { GapiService } from './google/services/gapi.service';
 import { TabsComponent } from './components/tabs/tabs.component';
 
 @Component({

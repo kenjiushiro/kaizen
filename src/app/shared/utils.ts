@@ -1,31 +1,31 @@
 import { FieldType, HabitMetadata, HabitType } from "../models/habit-metadata";
-import { Sheet } from "../models/sheets";
+import { Sheet } from "../google/models/sheets";
 
 export function getMonthName(month: number) {
   switch (month) {
-    case 0:
-      return 'Enero';
     case 1:
-      return 'Febrero';
+      return 'Enero';
     case 2:
-      return 'Marzo';
+      return 'Febrero';
     case 3:
-      return 'Abril';
+      return 'Marzo';
     case 4:
-      return 'Mayo';
+      return 'Abril';
     case 5:
-      return 'Junio';
+      return 'Mayo';
     case 6:
-      return 'Julio';
+      return 'Junio';
     case 7:
-      return 'Agosto';
+      return 'Julio';
     case 8:
-      return 'Septiembre';
+      return 'Agosto';
     case 9:
-      return 'Octubre';
+      return 'Septiembre';
     case 10:
-      return 'Noviembre';
+      return 'Octubre';
     case 11:
+      return 'Noviembre';
+    case 12:
       return 'Diciembre';
   }
   throw 'Month out of bounds';

@@ -1,13 +1,13 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { SheetsService } from '../../services/sheets.service';
+import { SheetsService } from '../../google/services/sheets.service';
 import { getCurrentMonthSheetName, getSheetName, indexToA1, reservedSheets } from '../../shared/utils';
-import { Spreadsheet } from '../../models/sheets';
+import { Spreadsheet } from '../../google/models/sheets';
 import { CheckboxModule } from 'primeng/checkbox';
 import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { FormsModule } from '@angular/forms';
-import { GapiService } from '../../services/gapi.service';
+import { GapiService } from '../../google/services/gapi.service';
 import { JournalService } from '../../services/journal.service';
 import { ConfigService } from '../../services/config.service';
 import { ActivatedRoute } from '@angular/router';

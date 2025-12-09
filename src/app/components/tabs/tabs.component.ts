@@ -3,7 +3,7 @@ import { ButtonModule } from 'primeng/button';
 import { JournalService } from '../../services/journal.service';
 import { reservedSheets } from '../../shared/utils';
 import { FormsModule } from '@angular/forms';
-import { GapiService } from '../../services/gapi.service';
+import { GapiService } from '../../google/services/gapi.service';
 import { RouterLink } from '@angular/router';
 
 interface MonthTab {
@@ -34,8 +34,8 @@ export class TabsComponent implements OnInit {
       .filter(reservedSheets)
       .map(sheet => ({
         name: sheet.properties.title,
-        month: 1,
-        year: 1,
+        month: parseInt(sheet.developerMetadata?.find(x => x.metadataKey === 'month')?.metadataValue || ''),
+        year: parseInt(sheet.developerMetadata?.find(x => x.metadataKey === 'year')?.metadataValue || ''),
         sheetId: sheet.properties.sheetId,
       })));
   }
