@@ -3,6 +3,14 @@ export interface SheetData {
   values: string[][];
 }
 
+export interface CreateSheetResult {
+  result: {
+    replies: {
+      addSheet: Sheet
+    }[]
+  }
+}
+
 export interface Sheet {
   developerMetadata:
   {
@@ -13,7 +21,7 @@ export interface Sheet {
     sheetId: number;
     title: string;
     index: number;
-    sheettype: 'grid',
+    sheetType: 'grid',
     gridProperties: {
       rowCount: number;
       columnCount: number;

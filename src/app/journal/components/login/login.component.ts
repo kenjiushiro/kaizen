@@ -1,6 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { LoginService } from '../../google/services/login.service';
 import { Router } from '@angular/router';
+import { LoginService } from '../../../google/services/login.service';
 
 @Component({
   selector: 'app-login',

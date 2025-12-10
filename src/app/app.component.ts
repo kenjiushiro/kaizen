@@ -3,7 +3,7 @@ import { RouterOutlet } from '@angular/router';
 import { LoginService } from './google/services/login.service';
 import { CommonModule } from '@angular/common';
 import { GapiService } from './google/services/gapi.service';
-import { TabsComponent } from './components/tabs/tabs.component';
+import { TabsComponent } from './journal/components/tabs/tabs.component';
 
 @Component({
   selector: 'app-root',

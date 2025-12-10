@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
-import { LoginComponent } from './components/login/login.component';
-import { TodayComponent } from './components/today/today.component';
-import { JournalComponent } from './components/journal/journal.component';
+import { LoginComponent } from './journal/components/login/login.component';
+import { TodayComponent } from './journal/components/today/today.component';
+import { JournalComponent } from './journal/components/journal/journal.component';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [

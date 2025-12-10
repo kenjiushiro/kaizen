@@ -1,4 +1,4 @@
-import { FieldType, HabitMetadata, HabitType } from "../models/habit-metadata";
+import { FieldType, HabitMetadata, HabitType } from "../journal/models/habit-metadata";
 import { Sheet } from "../google/models/sheets";
 
 export function getMonthName(month: number) {

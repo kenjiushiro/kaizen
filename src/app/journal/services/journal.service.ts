@@ -1,8 +1,8 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { SheetsService } from '../google/services/sheets.service';
-import environment from '../../environments/environment';
-import { getSheetName } from '../shared/utils';
-import { Cell, Spreadsheet } from '../google/models/sheets';
+import { SheetsService } from '../../google/services/sheets.service';
+import environment from '../../../environments/environment';
+import { getSheetName } from '../../shared/utils';
+import { Cell, Spreadsheet } from '../../google/models/sheets';
 import { ConfigService } from './config.service';
 
 @Injectable({
@@ -87,26 +87,19 @@ export class JournalService {
     const sheetName = getSheetName(month, year);
     const columns = this.daysInMonth(month, year) + 1;
     const rows = (await this.configService.habits(true)).length + 1;
-    console.log('Creating journal sheet')
-    console.log({ data })
-    console.log({ sheetName })
-    console.log({ columns })
-    console.log({ rows })
     this.sheetsService.createSheet(spreadsheet, sheetName, rows, columns)
-      .then(_ =>
-        this.getSpreadsheet(true)
-      )
-      .then(_ =>
-        this.sheetsService.addSheetMetadata(spreadsheet, sheetName, [{
+      .then(sheet => sheet.properties.sheetId)
+      .then(sheetId => {
+
+        this.sheetsService.addSheetMetadata(spreadsheet, sheetId, [{
           metadataKey: 'month',
           metadataValue: '' + month,
         }, {
           metadataKey: 'year',
           metadataValue: '' + year
-        }])
-      )
-      .then(_ =>
-        this.sheetsService.updateRange(spreadsheet, sheetName, data)
+        }]);
+        this.sheetsService.updateRange(spreadsheet, sheetId, data)
+      }
       );
   }
 }

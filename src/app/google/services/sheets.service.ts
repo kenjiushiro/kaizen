@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { Cell, Sheet, SheetData, Spreadsheet, UpdatedRangeResult } from '../models/sheets';
+import { Cell, CreateSheetResult, Sheet, SheetData, Spreadsheet, UpdatedRangeResult } from '../models/sheets';
 import { GapiService } from './gapi.service';
 import { DriveService } from './drive.service';
 
@@ -105,8 +105,7 @@ export class SheetsService {
     return mapped;
   }
 
-  async updateRange(spreadsheet: Spreadsheet, sheetName: string, cells: Cell[]): Promise<UpdatedRangeResult> {
-    const sheetId = spreadsheet.sheets.find(x => x.properties.title === sheetName)?.properties.sheetId;
+  async updateRange(spreadsheet: Spreadsheet, sheetId: number, cells: Cell[]): Promise<UpdatedRangeResult> {
     return await this.gapiService.sheets()
       .then(sheets => sheets.spreadsheets.batchUpdate({
         spreadsheetId: spreadsheet.spreadsheetId,
@@ -133,16 +132,14 @@ export class SheetsService {
           }
         }],
       }))
-      .then(response => response.result.replies[0].addSheet)
-      .catch(error => console.error({ error }));
+      .then((response: CreateSheetResult) => response.result.replies[0].addSheet)
   }
 
-  async addSheetMetadata(spreadsheet: Spreadsheet, sheetName: string, metadata: {
+  async addSheetMetadata(spreadsheet: Spreadsheet, sheetId: number, metadata: {
     metadataKey: string,
     metadataValue: string
   }[]
   ): Promise<Sheet> {
-    const sheetId = spreadsheet.sheets.find(x => x.properties.title === sheetName)?.properties.sheetId;
     const requests = metadata.map(x => (
       {
         createDeveloperMetadata: {

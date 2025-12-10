@@ -1,10 +1,10 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
-import { JournalService } from '../../services/journal.service';
-import { reservedSheets } from '../../shared/utils';
+import { reservedSheets } from '../../../shared/utils';
 import { FormsModule } from '@angular/forms';
-import { GapiService } from '../../google/services/gapi.service';
+import { GapiService } from '../../../google/services/gapi.service';
 import { RouterLink } from '@angular/router';
+import { JournalService } from '../../services/journal.service';
 
 interface MonthTab {
   name: string;
