@@ -64,14 +64,6 @@ export class ConfigService {
       })
   }
 
-  public rowIs(row: string[], fieldType: FieldType) {
-    return this.habitMetadata().find(h => h.name === row[0])?.fieldType === fieldType
-  }
-
-  public getRowOptions(row: string[]) {
-    return this.habitMetadata().find(h => h.name === row[0])?.options;
-  }
-
   async habits(forceFetch = false) {
     if (forceFetch || this.habitMetadata().length === 0) {
       await this.fetchConfig()

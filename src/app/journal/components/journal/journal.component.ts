@@ -11,6 +11,7 @@ import { GapiService } from '../../../google/services/gapi.service';
 import { ActivatedRoute } from '@angular/router';
 import { JournalService } from '../../services/journal.service';
 import { ConfigService } from '../../services/config.service';
+import { FieldType, HabitMetadata } from '../../models/habit-metadata';
 
 @Component({
   selector: 'app-journal',
@@ -33,6 +34,7 @@ export class JournalComponent implements OnInit {
 
   rows = signal<string[][]>([]);
   spreadsheet = signal<Spreadsheet | null>(null);
+  habits = signal<HabitMetadata[]>([]);
 
   async ngOnInit() {
     await this.gapiService.ready();
@@ -48,6 +50,7 @@ export class JournalComponent implements OnInit {
         this.fetchJournal(getSheetName(month, year));
       }
     })
+    this.habits.set(await this.configService.habits());
   }
 
   async fetchJournal(month: string) {
@@ -70,7 +73,15 @@ export class JournalComponent implements OnInit {
       .then(result => console.log({ result }))
   }
 
-  async test() {
+  async createSheet() {
     this.journalService.initializeMonthSheet(this.month, this.year);
+  }
+
+  public rowIs(row: string[], fieldType: FieldType) {
+    return this.habits().find(h => h.name === row[0])?.fieldType === fieldType
+  }
+
+  public getRowOptions(row: string[]) {
+    return this.habits().find(h => h.name === row[0])?.options;
   }
 }
