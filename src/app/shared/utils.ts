@@ -1,43 +1,44 @@
 import { FieldType, HabitMetadata, HabitType } from "../journal/models/habit-metadata";
 import { Sheet } from "../google/models/sheets";
 
-export function getMonthName(month: number) {
+export function getMonthName(month: string) {
   switch (month) {
-    case 1:
+    case '1':
       return 'Enero';
-    case 2:
+    case '2':
       return 'Febrero';
-    case 3:
+    case '3':
       return 'Marzo';
-    case 4:
+    case '4':
       return 'Abril';
-    case 5:
+    case '5':
       return 'Mayo';
-    case 6:
+    case '6':
       return 'Junio';
-    case 7:
+    case '7':
       return 'Julio';
-    case 8:
+    case '8':
       return 'Agosto';
-    case 9:
+    case '9':
       return 'Septiembre';
-    case 10:
+    case '10':
       return 'Octubre';
-    case 11:
+    case '11':
       return 'Noviembre';
-    case 12:
+    case '12':
       return 'Diciembre';
+    default:
+      throw `Month ${month} out of bounds`;
   }
-  throw 'Month out of bounds';
 }
 
-export function getSheetName(month: number, year: number) {
+export function getSheetName(month: string, year: string) {
   return `${getMonthName(month)} ${year}`
 }
 
 export function getCurrentMonthSheetName() {
   const today = new Date();
-  return getSheetName(today.getMonth(), today.getFullYear())
+  return getSheetName(`${today.getMonth() + 1}`, `${today.getFullYear()}`)
 }
 
 export function indexToA1(row: number, col: number): string {

@@ -84,7 +84,7 @@ export class JournalService {
       return;
     }
     const data = await this.getMonthInitialData(month, year);
-    const sheetName = getSheetName(month, year);
+    const sheetName = getSheetName('' + month, '' + year);
     const columns = this.daysInMonth(month, year) + 1;
     const rows = (await this.configService.habits(true)).length + 1;
     this.sheetsService.createSheet(spreadsheet, sheetName, rows, columns)

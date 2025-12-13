@@ -36,14 +36,18 @@ export class JournalComponent implements OnInit {
 
   async ngOnInit() {
     await this.gapiService.ready();
-    console.log(this.year)
-    console.log(this.month)
 
-    this.journalService.getSpreadsheet().then(ss => {
-      this.spreadsheet.set(ss);
+    this.journalService.getSpreadsheet()
+      .then(ss => this.spreadsheet.set(ss)
+      ).then(_ => this.fetchJournal(getCurrentMonthSheetName()));
+
+    this.route.params.subscribe(params => {
+      const year = params['year'];
+      const month = params['month'];
+      if (year && month) {
+        this.fetchJournal(getSheetName(month, year));
+      }
     })
-
-    await this.fetchJournal(getCurrentMonthSheetName());
   }
 
   async fetchJournal(month: string) {
