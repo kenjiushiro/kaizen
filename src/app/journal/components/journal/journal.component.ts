@@ -12,10 +12,11 @@ import { ActivatedRoute } from '@angular/router';
 import { JournalService } from '../../services/journal.service';
 import { ConfigService } from '../../services/config.service';
 import { FieldType, HabitMetadata } from '../../models/habit-metadata';
+import { MonthComponent } from '../month/month.component';
 
 @Component({
   selector: 'app-journal',
-  imports: [ButtonModule, CheckboxModule, FormsModule, SelectModule, InputNumberModule],
+  imports: [ButtonModule, CheckboxModule, FormsModule, SelectModule, InputNumberModule, MonthComponent],
   providers: [],
   templateUrl: './journal.component.html',
   styleUrl: './journal.component.scss'
@@ -50,7 +51,6 @@ export class JournalComponent implements OnInit {
         this.fetchJournal(getSheetName(month, year));
       }
     })
-    this.habits.set(await this.configService.habits());
   }
 
   async fetchJournal(month: string) {
@@ -67,21 +67,7 @@ export class JournalComponent implements OnInit {
     this.rows.set(sheet.values);
   }
 
-  toggleCheckbox(rowIdx: number, colIdx: number, value: string) {
-    const range = indexToA1(rowIdx, colIdx)
-    this.sheetsService.writeRange(this.spreadsheet() as Spreadsheet, this.currentSheet, range, [['TRUE']])
-      .then(result => console.log({ result }))
-  }
-
   async createSheet() {
     this.journalService.initializeMonthSheet(this.month, this.year);
-  }
-
-  public rowIs(row: string[], fieldType: FieldType) {
-    return this.habits().find(h => h.name === row[0])?.fieldType === fieldType
-  }
-
-  public getRowOptions(row: string[]) {
-    return this.habits().find(h => h.name === row[0])?.options;
   }
 }

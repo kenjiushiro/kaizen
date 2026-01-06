@@ -1,0 +1,28 @@
+<table>
+  <tbody>
+    @for (row of rows(); track $index; let rowIdx = $index) {
+    <tr>
+      @for (column of row; track $index; let colIdx = $index) {
+      <td>
+        @if (colIdx === 0) {
+        <b>
+          {{ column }}
+        </b>
+        }
+        @else if (rowIs(row, 'Boolean')) {
+        <p-checkbox [ngModel]="column==='TRUE'" (click)="toggleCheckbox(rowIdx, colIdx, column)" [binary]="true" />
+        }
+        @else if (rowIs(row, 'Select')) {
+        <p-select [options]="getRowOptions(row)" [ngModel]="column" />
+        }
+        @else {
+        {{ column }}
+        }
+      </td>
+      }
+    </tr>
+    } @empty {
+    <li>There are no items.</li>
+    }
+  </tbody>
+</table>

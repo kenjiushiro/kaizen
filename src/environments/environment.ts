@@ -1,6 +1,6 @@
 export const environment = {
   auth: {
-    clientId: '253747152627-a30if7kvdu7cbiudm6eateesfmp9ukf5.apps.googleusercontent.com',
+    clientId: '',
     scopes: [
       'openid',
       'email',
